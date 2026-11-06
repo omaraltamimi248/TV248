@@ -37,6 +37,7 @@ public class HomeOptionsActivity extends Activity {
     public LinearLayout list;
     public FrameLayout previewCard;
     public TextView previewTime;
+    public ImageView previewThumb;
     public TextView previewDate;
     public final ArrayList<Row> rows = new ArrayList<>();
     public final int[] backgrounds = {R.drawable.bg_1, R.drawable.bg_2, R.drawable.bg_3, R.drawable.bg_4,
@@ -177,48 +178,53 @@ public class HomeOptionsActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         body.addView(row, new FrameLayout.LayoutParams(-1, -1));
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.setVerticalScrollBarEnabled(false);
-        LinearLayout.LayoutParams listLp = new LinearLayout.LayoutParams(0, -1, 1f);
-        listLp.setMarginEnd(dp(28));
-        row.addView(scroll, listLp);
-
-        list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(list, new FrameLayout.LayoutParams(-1, -2));
-
+        // البطاقة تُضاف أولًا فتقع يسارًا، والقائمة بعدها تقع يمينًا.
         previewCard = new FrameLayout(this);
         previewCard.setBackgroundResource(R.drawable.option_row_bg);
+        previewCard.setClipToOutline(true);
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(dp(360), dp(230));
-        cardLp.topMargin = dp(6);
+        cardLp.topMargin = dp(10);
+        cardLp.setMarginEnd(dp(26));
         row.addView(previewCard, cardLp);
 
         ImageView thumb = new ImageView(this);
         thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        thumb.setImageResource(R.drawable.bg_2);
-        thumb.setAlpha(0.75f);
+        thumb.setAlpha(0.8f);
         previewCard.addView(thumb, new FrameLayout.LayoutParams(-1, -1));
+        previewThumb = thumb;
 
         View shade = new View(this);
-        shade.setBackgroundColor(0x66000000);
+        shade.setBackgroundColor(0x59000000);
         previewCard.addView(shade, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout cardInner = new LinearLayout(this);
         cardInner.setOrientation(LinearLayout.VERTICAL);
         cardInner.setGravity(Gravity.CENTER);
+        cardInner.setPadding(0, 0, 0, dp(14));
         previewCard.addView(cardInner, new FrameLayout.LayoutParams(-1, -1));
 
         previewTime = new TextView(this);
         previewTime.setTextColor(0xFFF6E7C9);
-        previewTime.setTextSize(40);
+        previewTime.setTextSize(36);
         previewTime.setTypeface(face);
+        previewTime.setGravity(Gravity.CENTER);
         cardInner.addView(previewTime);
 
         previewDate = new TextView(this);
         previewDate.setTextColor(0xFFD7C7A6);
         previewDate.setTextSize(12);
         previewDate.setTypeface(face);
+        previewDate.setGravity(Gravity.CENTER);
+        previewDate.setPadding(0, dp(6), 0, 0);
         cardInner.addView(previewDate);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        row.addView(scroll, new LinearLayout.LayoutParams(0, -1, 1f));
+
+        list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(list, new FrameLayout.LayoutParams(-1, -2));
     }
 
     private void buildGrid(FrameLayout body) {
@@ -319,7 +325,11 @@ public class HomeOptionsActivity extends Activity {
 
     public final void applyBackground(int index) {
         int[] all = backgrounds;
-        bgView.setImageResource((index < 0 || index >= all.length) ? all[2] : all[index]);
+        int res = (index < 0 || index >= all.length) ? all[2] : all[index];
+        bgView.setImageResource(res);
+        if (previewThumb != null) {
+            previewThumb.setImageResource(res);
+        }
     }
 
     /** معاينة الساعة بخلفية الشاشة — بدون معاينة لشكل الخط أو حجمه. */
@@ -328,10 +338,48 @@ public class HomeOptionsActivity extends Activity {
             return;
         }
         Calendar c = Calendar.getInstance();
-        String time = two(c.get(Calendar.HOUR_OF_DAY)) + ":" + two(c.get(Calendar.MINUTE));
+        String time;
+        if (getSharedPreferences("home_ui", 0).getBoolean("clock24", false)) {
+            time = two(c.get(Calendar.HOUR_OF_DAY)) + ":" + two(c.get(Calendar.MINUTE));
+        } else {
+            int hour = c.get(Calendar.HOUR_OF_DAY) % 12;
+            if (hour == 0) {
+                hour = 12;
+            }
+            time = ar(hour) + ":" + two(c.get(Calendar.MINUTE))
+                    + (c.get(Calendar.HOUR_OF_DAY) < 12 ? " ص" : " م");
+        }
         previewTime.setText(time);
         previewDate.setText(new SimpleDateFormat("EEEE، d MMMM", new Locale("ar")).format(c.getTime()));
-        getSharedPreferences("home_ui", 0).getInt("bg", -1);
+    }
+
+    private static String ar(int v) {
+        StringBuilder sb = new StringBuilder();
+        for (char ch : String.valueOf(v).toCharArray()) {
+            sb.append(ch >= '0' && ch <= '9' ? AR[ch - '0'] : ch);
+        }
+        return sb.toString();
+    }
+
+    private final android.os.Handler previewTick = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable previewRunnable = new Runnable() {
+        @Override
+        public void run() {
+            refreshPreview();
+            previewTick.postDelayed(this, 1000);
+        }
+    };
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        previewTick.postDelayed(previewRunnable, 1000);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        previewTick.removeCallbacks(previewRunnable);
     }
 
     private LinearLayout rowView(String label, Row row) {
