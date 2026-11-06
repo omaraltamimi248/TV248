@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">الرئيسية</string>
+    <string name="cant_open">لا يمكن فتح %1$s</string>
+    <string name="dream_name">شاشة التوقف</string>
+    <string name="good_afternoon">مساء الخير</string>
+    <string name="good_evening">مساء الخير</string>
+    <string name="good_morning">صباح الخير</string>
+    <string name="good_night">ليلة سعيدة</string>
+    <string name="home_key_description">يجعل زر الرئيسية في الريموت يفتح هذه الواجهة.</string>
+    <string name="home_key_name">زر الرئيسية</string>
+    <string name="home_settings">الشاشة الرئيسية الافتراضية</string>
+    <string name="home_settings_help">اختر الشاشة الرئيسية من إعدادات النظام ثم اضغط زر الرئيسية.</string>
+    <string name="input_key_service_description">يفتح قائمة المداخل عند الضغط على زر المداخل في الريموت.</string>
+    <string name="live_tv_package">com.mediatek.wwtv.tvcenter</string>
+    <string name="not_available">غير متاح على هذا التلفزيون</string>
+    <string name="vpn_app" />
+</resources>

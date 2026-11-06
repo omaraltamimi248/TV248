@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:background="#ff000000"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <View
+        android:id="@+id/dreamAmbient"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+    <LinearLayout
+        android:orientation="vertical"
+        android:id="@+id/dreamContent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:baselineAligned="true">
+            <TextClock
+                android:textSize="120sp"
+                android:textColor="#e6ffffff"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:fontFamily="@font/outfit"
+                android:format12Hour="h:mm"
+                android:format24Hour="HH:mm"
+                android:letterSpacing="-0.04"
+                android:fontVariationSettings="&apos;wght&apos; 200"/>
+            <TextClock
+                android:textSize="22sp"
+                android:textColor="#99ffffff"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAllCaps="true"
+                android:fontFamily="@font/outfit"
+                android:layout_marginStart="10dp"
+                android:format12Hour="a"
+                android:format24Hour=""
+                android:letterSpacing="0.08"
+                android:fontVariationSettings="&apos;wght&apos; 500"/>
+        </LinearLayout>
+        <TextClock
+            android:textSize="18sp"
+            android:textColor="#8cffffff"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textAllCaps="true"
+            android:fontFamily="@font/outfit"
+            android:layout_marginStart="6dp"
+            android:format12Hour="EEEE  d MMMM"
+            android:format24Hour="EEEE  d MMMM"
+            android:letterSpacing="0.14"
+            android:fontVariationSettings="&apos;wght&apos; 400"/>
+    </LinearLayout>
+</FrameLayout>

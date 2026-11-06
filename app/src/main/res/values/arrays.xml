@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <array name="dock_apps">
+        <item>com.google.android.youtube.tv</item>
+        <item>com.netflix.ninja</item>
+        <item>net.mbc.shahidTV</item>
+        <item>com.todtv.tod</item>
+        <item>com.amazon.amazonvideo.livingroom</item>
+        <item>com.thmanyah.shasha.tv</item>
+        <item>com.formulaone.production</item>
+    </array>
+    <array name="hidden_apps">
+        <item>com.mediatek.wwtv.tvcenter</item>
+        <item>com.mitv.gallery</item>
+    </array>
+</resources>

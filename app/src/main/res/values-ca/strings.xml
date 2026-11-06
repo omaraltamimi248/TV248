@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Inici</string>
+    <string name="cant_open">No s\'ha pogut obrir %1$s</string>
+    <string name="dream_name">Rellotge</string>
+    <string name="good_afternoon">Bona tarda</string>
+    <string name="good_evening">Bon vespre</string>
+    <string name="good_morning">Bon dia</string>
+    <string name="good_night">Bona nit</string>
+    <string name="not_available">No disponible en aquest televisor</string>
+</resources>
