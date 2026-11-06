@@ -705,7 +705,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         boolean z2 = true;
         if (getSharedPreferences("home_ui", 0).getBoolean("word_auto", true)) {
             long[] jArr = this.prayerAt;
-            if (!WordOfDay.inWindow(jArr.length > 0 ? jArr[0] : 0L) || WordOfDay.verse(this).isEmpty()) {
+            if (!WordOfDay.inWindow(this, jArr.length > 0 ? jArr[0] : 0L) || WordOfDay.verse(this).isEmpty()) {
                 z = false;
             } else {
                 z = true;

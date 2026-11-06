@@ -82,27 +82,27 @@ public abstract class WordOfDay {
         return string.trim().isEmpty() ? new String[0] : string.split(",");
     }
 
-    public static boolean inWindow(long j) {
-        int i = Calendar.getInstance().get(7);
-        if (i == 6 || i == 7) {
+    public static boolean inWindow(Context context, long fajr) {
+        SharedPreferences ui = context.getSharedPreferences("home_ui", 0);
+        if (!ui.getBoolean("word_on", true)) {
             return false;
         }
-        long jCurrentTimeMillis = System.currentTimeMillis();
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(11, 0);
-        calendar.set(12, 0);
-        calendar.set(13, 0);
-        calendar.set(14, 0);
-        long timeInMillis = calendar.getTimeInMillis() + 28800000;
-        if (j <= 0) {
-            Calendar calendar2 = Calendar.getInstance();
-            calendar2.set(11, 0);
-            calendar2.set(12, 0);
-            calendar2.set(13, 0);
-            calendar2.set(14, 0);
-            j = calendar2.getTimeInMillis() + 14400000;
+        Calendar now = Calendar.getInstance();
+        int day = now.get(Calendar.DAY_OF_WEEK);
+        boolean workdaysOnly = ui.getInt("word_days", 0) == 0;
+        if (workdaysOnly && (day == Calendar.FRIDAY || day == Calendar.SATURDAY)) {
+            return false;
         }
-        return jCurrentTimeMillis >= j && jCurrentTimeMillis < timeInMillis;
+        Calendar start = Calendar.getInstance();
+        start.set(Calendar.HOUR_OF_DAY, 0);
+        start.set(Calendar.MINUTE, 0);
+        start.set(Calendar.SECOND, 0);
+        start.set(Calendar.MILLISECOND, 0);
+        long today = start.getTimeInMillis();
+        long end = today + ui.getInt("word_end", 8) * 3600000L;
+        long begin = fajr > 0 ? fajr : today + 4 * 3600000L;
+        long t = System.currentTimeMillis();
+        return t >= begin && t < end;
     }
 
     public static int iqamaDelayMinutes(int i) {
@@ -185,23 +185,24 @@ public abstract class WordOfDay {
         if (str.equals(sharedPreferences.getString("word_day", ""))) {
             return;
         }
-        if (z || inWindow(j)) {
+        if (z || inWindow(context, j)) {
             int i = 1;
+            int count = Math.min(2, Math.max(1, context.getSharedPreferences("home_ui", 0).getInt("word_count", 2)));
             int iMax = Math.max(1, Math.min(285, sharedPreferences.getInt("word_next", 1)));
             String strFetch = fetch("https://api.alquran.cloud/v1/ayah/2:" + iMax + "/quran-uthmani");
             StringBuilder sb = new StringBuilder("https://api.alquran.cloud/v1/ayah/2:");
-            int i2 = iMax + 1;
+            int i2 = Math.min(286, iMax + 1);
             sb.append(i2);
             sb.append("/quran-uthmani");
-            String strFetch2 = fetch(sb.toString());
+            String strFetch2 = count > 1 ? fetch(sb.toString()) : "";
             String strFetch3 = fetch("https://api.alquran.cloud/v1/ayah/2:" + iMax + "/ar.muyassar");
-            String strFetch4 = fetch("https://api.alquran.cloud/v1/ayah/2:" + i2 + "/ar.muyassar");
-            if (!strFetch.isEmpty() && !strFetch2.isEmpty()) {
+            String strFetch4 = count > 1 ? fetch("https://api.alquran.cloud/v1/ayah/2:" + i2 + "/ar.muyassar") : "";
+            if (!strFetch.isEmpty() && (count == 1 || !strFetch2.isEmpty())) {
                 int i3 = sharedPreferences.getInt("word_hadith", 0);
                 String[] strArr = HADITHS;
                 int i4 = i3 % 18;
-                SharedPreferences.Editor editorPutInt = sharedPreferences.edit().putString("word_day", str).putString("word_v1", strFetch).putString("word_v2", strFetch2).putString("word_t1", strFetch3).putString("word_t2", strFetch4).putString("word_ref", "سورة البقرة · " + ar(iMax) + "–" + ar(i2)).putString("word_hadith_text", strArr[i4]).putString("word_hadith_ref", HADITH_REFS[i4]).putInt("word_hadith", i4 + 1);
-                int i5 = iMax + 2;
+                SharedPreferences.Editor editorPutInt = sharedPreferences.edit().putString("word_day", str).putString("word_v1", strFetch).putString("word_v2", strFetch2).putString("word_t1", strFetch3).putString("word_t2", strFetch4).putString("word_ref", count > 1 ? "سورة البقرة · " + ar(iMax) + "–" + ar(i2) : "سورة البقرة · " + ar(iMax)).putString("word_hadith_text", strArr[i4]).putString("word_hadith_ref", HADITH_REFS[i4]).putInt("word_hadith", i4 + 1);
+                int i5 = iMax + count;
                 if (i5 <= 285) {
                     i = i5;
                 }

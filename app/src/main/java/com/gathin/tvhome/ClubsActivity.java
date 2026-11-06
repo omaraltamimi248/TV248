@@ -59,9 +59,13 @@ public class ClubsActivity extends Activity {
         hintLp.bottomMargin = dp(18);
         content.addView(hint, hintLp);
 
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        content.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
-        content.addView(list, new LinearLayout.LayoutParams(-1, 0, 1f));
+        scroll.addView(list, new android.widget.FrameLayout.LayoutParams(-1, -2));
 
         setContentView(root);
 

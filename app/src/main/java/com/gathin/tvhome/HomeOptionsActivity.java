@@ -188,7 +188,7 @@ public class HomeOptionsActivity extends Activity {
         // البطاقة تُضاف أولًا ⇒ يسار، والقائمة بعدها ⇒ يمين.
         previewCard = new FrameLayout(this);
         previewCard.setBackgroundResource(R.drawable.option_row_bg);
-        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(dp(350), dp(268));
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(dp(350), dp(300));
         cardLp.topMargin = dp(10);
         cardLp.setMarginEnd(dp(28));
         row.addView(previewCard, cardLp);
@@ -236,8 +236,8 @@ public class HomeOptionsActivity extends Activity {
         adhanRow.setPadding(0, dp(12), 0, 0);
 
         previewAdhanThumb = new ImageView(this);
-        previewAdhanThumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        adhanRow.addView(previewAdhanThumb, new LinearLayout.LayoutParams(dp(46), dp(26)));
+        previewAdhanThumb.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        adhanRow.addView(previewAdhanThumb, new LinearLayout.LayoutParams(dp(96), dp(56)));
 
         previewAdhanName = new TextView(this);
         previewAdhanName.setTextColor(0xFFC9B58C);
@@ -263,9 +263,6 @@ public class HomeOptionsActivity extends Activity {
     private void buildRows() {
         SharedPreferences p = getSharedPreferences("home_ui", 0);
 
-        addAction("تطبيقات الواجهة", "اختر حتى ٧ تطبيقات",
-                new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 2));
-
         addChoice("الخط العربي", WordOfDay.FONT_NAMES, WordOfDay.font(this),
                 new HomeOptionsActivity$$ExternalSyntheticLambda0(this, p, 0));
         addChoice("حجم الخط", WordOfDay.SIZE_NAMES, WordOfDay.size(this),
@@ -282,16 +279,18 @@ public class HomeOptionsActivity extends Activity {
         addAction("الدوريات", "روشن · الدرجة الأولى · الإنجليزي · الأبطال",
                 () -> startActivity(new android.content.Intent(this, LeaguesActivity.class)));
 
-        addChoice("مباريات اليوم", new String[]{"مفعّلة", "موقوفة"},
+        addChoice("مباريات اليوم", new String[]{"✓", "—"},
                 SportsSettings.showToday(this) ? 0 : 1,
                 i -> SportsSettings.setShowToday(this, i == 0));
-        addChoice("نتائج الأمس", new String[]{"مفعّلة", "موقوفة"},
+        addChoice("نتائج الأمس", new String[]{"✓", "—"},
                 SportsSettings.showYesterday(this) ? 0 : 1,
                 i -> SportsSettings.setShowYesterday(this, i == 0));
 
         addAction("تجربة الأذان", "تشغيل", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 6));
-        addAction("تجربة الورد", "البطاقة على الواجهة", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 1));
+        addAction("الورد", "معلوماته وإعداداته", () -> startActivity(new android.content.Intent(this, WordSettingsActivity.class)));
         addAction("الشبكة", "فتح إعدادات Wi-Fi", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 3));
+        addAction("تطبيقات الواجهة", "اختر حتى ٧ تطبيقات",
+                new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 2));
         addAction("إعدادات الجهاز", "إعدادات النظام", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 0));
         addAction("إعادة الضبط", "المظهر الافتراضي", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 4));
     }

@@ -92,6 +92,13 @@
             android:configChanges="screenSize|uiMode|orientation|keyboardHidden|keyboard"/>
         <activity
             android:theme="@style/Theme.TvHome"
+            android:name="com.gathin.tvhome.WordSettingsActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:configChanges="screenSize|uiMode|orientation|keyboardHidden|keyboard"/>
+        <activity
+            android:theme="@style/Theme.TvHome"
             android:name="com.gathin.tvhome.LeaguesActivity"
             android:exported="false"
             android:excludeFromRecents="true"
