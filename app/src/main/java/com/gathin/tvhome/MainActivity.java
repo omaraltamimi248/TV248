@@ -443,7 +443,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         return arrayList;
     }
 
-    public static ArrayList fetchGames(int i) {
+    public static ArrayList fetchGames(android.content.Context ctx, int i) {
         String str;
         ArrayList arrayList = new ArrayList();
         try {
@@ -455,13 +455,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 JSONObject jSONObjectOptJSONObject = jSONArrayOptJSONArray.optJSONObject(i2);
                 if (jSONObjectOptJSONObject != null) {
                     int iOptInt = jSONObjectOptJSONObject.optInt("competitionId", -1);
-                    int[] iArr = COMPS;
-                    boolean z = false;
-                    for (int i3 = 0; i3 < 4; i3++) {
-                        if (iArr[i3] == iOptInt) {
-                            z = true;
-                        }
-                    }
+                    boolean z = SportsSettings.compAllowed(ctx, iOptInt);
                     if (z) {
                         JSONObject jSONObjectOptJSONObject2 = jSONObjectOptJSONObject.optJSONObject("homeCompetitor");
                         JSONObject jSONObjectOptJSONObject3 = jSONObjectOptJSONObject.optJSONObject("awayCompetitor");
@@ -477,7 +471,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                             } catch (Exception unused) {
                                 str = "";
                             }
-                            arrayList.add(new String[]{"", shortName(jSONObjectOptJSONObject2.optString("name", "")), shortName(jSONObjectOptJSONObject3.optString("name", "")), String.valueOf(iRound), String.valueOf(iRound2), jSONObjectOptJSONObject.optString("statusText", ""), str, jSONObjectOptJSONObject.optString("gameTimeDisplay", ""), String.valueOf(iOptInt)});
+                            String rawHome = jSONObjectOptJSONObject2.optString("name", "");
+                            String rawAway = jSONObjectOptJSONObject3.optString("name", "");
+                            if (!SportsSettings.teamAllowed(ctx, iOptInt, rawHome, rawAway)) {
+                                continue;
+                            }
+                            arrayList.add(new String[]{"", shortName(rawHome), shortName(rawAway), String.valueOf(iRound), String.valueOf(iRound2), jSONObjectOptJSONObject.optString("statusText", ""), str, jSONObjectOptJSONObject.optString("gameTimeDisplay", ""), String.valueOf(iOptInt)});
                         }
                     }
                 }
@@ -1164,6 +1163,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override // android.app.Activity
     public final void onResume() {
         super.onResume();
+        // رجوع من الخيارات: نعيد جلب المباريات فورًا حتى يظهر أثر فلاتر الدوريات/الأندية.
+        if (this.sportsHandler != null && this.sportsTick != null) {
+            this.sportsHandler.removeCallbacks(this.sportsTick);
+            this.sportsHandler.post(this.sportsTick);
+        }
         this.glassShown = false;
         this.glass.setAlpha(0.0f);
         this.heroShown = false;

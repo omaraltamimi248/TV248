@@ -103,6 +103,17 @@ public final /* synthetic */ class MainActivity$$ExternalSyntheticLambda17 imple
                 }
                 int length = spannableStringBuilder.length();
                 spannableStringBuilder.append((CharSequence) string2);
+                if (strArr[5].contains("تأجلت")) {
+                    // «مؤجلة» بوسم أحمر يشبه شارة إنذار الطقس.
+                    int at = string2.indexOf("مؤجلة");
+                    if (at >= 0) {
+                        int st = length + at;
+                        int en = st + "مؤجلة".length();
+                        spannableStringBuilder.setSpan(new ForegroundColorSpan(0xFFFF6B5E), st, en, 33);
+                        spannableStringBuilder.setSpan(new android.text.style.BackgroundColorSpan(0x33FF3B30), st, en, 33);
+                        spannableStringBuilder.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, en, 33);
+                    }
+                }
                 if (z) {
                     spannableStringBuilder.setSpan(new ForegroundColorSpan(-995700), length, spannableStringBuilder.length(), 33);
                 }

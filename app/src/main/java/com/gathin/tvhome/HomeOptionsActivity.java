@@ -39,7 +39,15 @@ public class HomeOptionsActivity extends Activity {
     public TextView previewTime;
     public TextView previewDate;
     public TextView previewApps;
+    public ImageView previewAdhanThumb;
+    public TextView previewAdhanName;
     public final ArrayList<Row> rows = new ArrayList<>();
+    private static final int[] ADHAN_IMAGES = {R.drawable.adhan_mecca, R.drawable.adhan_madinah,
+            R.drawable.adhan_hail, R.drawable.adhan_jaloud, R.drawable.adhan_adi,
+            R.drawable.adhan_mutlaq, R.drawable.adhan_kingfahd};
+    private static final String[] ADHAN_NAMES = {"مكة المكرمة", "المدينة المنورة", "مسجد الجراد",
+            "مسجد الجلعود", "عدي بن حاتم", "مسجد المطلق", "جامع الملك فهد", "تلقائي"};
+
     public final int[] backgrounds = {R.drawable.bg_1, R.drawable.bg_2, R.drawable.bg_3, R.drawable.bg_4,
             R.drawable.bg_5, R.drawable.bg_6, R.drawable.bg_7, R.drawable.bg_8, R.drawable.bg_9};
 
@@ -180,7 +188,7 @@ public class HomeOptionsActivity extends Activity {
         // البطاقة تُضاف أولًا ⇒ يسار، والقائمة بعدها ⇒ يمين.
         previewCard = new FrameLayout(this);
         previewCard.setBackgroundResource(R.drawable.option_row_bg);
-        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(dp(350), dp(232));
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(dp(350), dp(268));
         cardLp.topMargin = dp(10);
         cardLp.setMarginEnd(dp(28));
         row.addView(previewCard, cardLp);
@@ -222,6 +230,23 @@ public class HomeOptionsActivity extends Activity {
         previewApps.setEllipsize(android.text.TextUtils.TruncateAt.END);
         cardInner.addView(previewApps);
 
+        LinearLayout adhanRow = new LinearLayout(this);
+        adhanRow.setOrientation(LinearLayout.HORIZONTAL);
+        adhanRow.setGravity(Gravity.CENTER);
+        adhanRow.setPadding(0, dp(12), 0, 0);
+
+        previewAdhanThumb = new ImageView(this);
+        previewAdhanThumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        adhanRow.addView(previewAdhanThumb, new LinearLayout.LayoutParams(dp(46), dp(26)));
+
+        previewAdhanName = new TextView(this);
+        previewAdhanName.setTextColor(0xFFC9B58C);
+        previewAdhanName.setTextSize(9);
+        previewAdhanName.setPadding(dp(8), 0, 0, 0);
+        adhanRow.addView(previewAdhanName);
+
+        cardInner.addView(adhanRow);
+
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
         row.addView(scroll, new LinearLayout.LayoutParams(0, -1, 1f));
@@ -238,6 +263,9 @@ public class HomeOptionsActivity extends Activity {
     private void buildRows() {
         SharedPreferences p = getSharedPreferences("home_ui", 0);
 
+        addAction("تطبيقات الواجهة", "اختر حتى ٧ تطبيقات",
+                new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 2));
+
         addChoice("الخط العربي", WordOfDay.FONT_NAMES, WordOfDay.font(this),
                 new HomeOptionsActivity$$ExternalSyntheticLambda0(this, p, 0));
         addChoice("حجم الخط", WordOfDay.SIZE_NAMES, WordOfDay.size(this),
@@ -247,16 +275,22 @@ public class HomeOptionsActivity extends Activity {
         addChoice("صيغة الوقت", new String[]{"١٢ ساعة", "٢٤ ساعة"}, p.getBoolean("clock24", false) ? 1 : 0,
                 new HomeOptionsActivity$$ExternalSyntheticLambda0(this, p, 3));
 
-        String[] adhanNames = {"مكة المكرمة", "المدينة المنورة", "مسجد الجراد", "مسجد الجلعود",
-                "عدي بن حاتم", "مسجد المطلق", "جامع الملك فهد بن عبدالعزيز", "تلقائي"};
         int adhan = WordOfDay.prefs(this).getInt("adhan", 7);
-        addChoice("شاشة الأذان", adhanNames, adhan < 0 ? 0 : Math.min(adhan, 7),
+        addChoice("شاشة الأذان", ADHAN_NAMES, adhan < 0 ? 0 : Math.min(adhan, 7),
                 new HomeOptionsActivity$$ExternalSyntheticLambda7(this));
 
+        addAction("الدوريات", "روشن · الدرجة الأولى · الإنجليزي · الأبطال",
+                () -> startActivity(new android.content.Intent(this, LeaguesActivity.class)));
+
+        addChoice("مباريات اليوم", new String[]{"مفعّلة", "موقوفة"},
+                SportsSettings.showToday(this) ? 0 : 1,
+                i -> SportsSettings.setShowToday(this, i == 0));
+        addChoice("نتائج الأمس", new String[]{"مفعّلة", "موقوفة"},
+                SportsSettings.showYesterday(this) ? 0 : 1,
+                i -> SportsSettings.setShowYesterday(this, i == 0));
+
         addAction("تجربة الأذان", "تشغيل", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 6));
-        addAction("تجربة تنبيه الطقس", "شكل التنبيه على الواجهة", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 7));
         addAction("تجربة الورد", "البطاقة على الواجهة", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 1));
-        addAction("تطبيقات الواجهة", "اختر حتى ٧ تطبيقات", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 2));
         addAction("الشبكة", "فتح إعدادات Wi-Fi", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 3));
         addAction("إعدادات الجهاز", "إعدادات النظام", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 0));
         addAction("إعادة الضبط", "المظهر الافتراضي", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 4));
@@ -316,9 +350,18 @@ public class HomeOptionsActivity extends Activity {
             time = ar(hour) + ":" + two(c.get(Calendar.MINUTE))
                     + (c.get(Calendar.HOUR_OF_DAY) < 12 ? " ص" : " م");
         }
+        int size = Math.max(0, Math.min(WordOfDay.SCALES.length - 1, WordOfDay.size(this)));
+        float scale = WordOfDay.SCALES[size];
+        previewTime.setTextSize(34f * Math.max(0.80f, Math.min(1.20f, scale)));
         previewTime.setText(time);
         previewDate.setText(new SimpleDateFormat("EEEE، d MMMM", new Locale("ar")).format(c.getTime()));
         previewApps.setText(appsLine());
+
+        int adhan = WordOfDay.prefs(this).getInt("adhan", 7);
+        adhan = adhan < 0 || adhan > 7 ? 7 : adhan;
+        int image = ADHAN_IMAGES[adhan == 7 ? 0 : adhan];
+        previewAdhanThumb.setImageResource(image);
+        previewAdhanName.setText("الأذان · " + ADHAN_NAMES[adhan]);
     }
 
     /** أسماء أول ٤ تطبيقات في الواجهة — تعكس ما يختاره المستخدم. */
