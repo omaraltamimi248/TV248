@@ -2,13 +2,14 @@ package com.gathin.tvhome;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -21,31 +22,36 @@ import java.util.Locale;
 import java.util.function.IntConsumer;
 
 /**
- * شاشة الخيارات — ثلاثة أشكال قابلة للتبديل من داخل الشاشة نفسها:
- *   ٠ قائمة نظيفة (بدون معاينة)
- *   ١ قائمة + معاينة مصغّرة للخلفية والساعة (بدون معاينة للخط)
- *   ٢ شبكة بطاقات
+ * شاشة الخيارات — شكل واحد معتمد: القائمة يمين، ومعاينة مصغّرة حيّة يسار.
+ * المعاينة تعكس الخلفية وصيغة الوقت وشكل الخط وتطبيقات الواجهة، بمقاسات ثابتة
+ * حتى لا يتغيّر تخطيط البطاقة.
  */
 public class HomeOptionsActivity extends Activity {
 
     public static final String[] BG_NAMES = {"تلقائي", "خلفية ١", "خلفية ٢", "خلفية ٣", "خلفية ٤",
             "خلفية ٥", "خلفية ٦", "خلفية ٧", "خلفية ٨", "خلفية ٩"};
     public static final char[] AR = "٠١٢٣٤٥٦٧٨٩".toCharArray();
-    private static final String[] STYLE_NAMES = {"قائمة", "معاينة", "بطاقات"};
 
     public ImageView bgView;
     public LinearLayout list;
     public FrameLayout previewCard;
-    public TextView previewTime;
     public ImageView previewThumb;
+    public TextView previewTime;
     public TextView previewDate;
+    public TextView previewApps;
     public final ArrayList<Row> rows = new ArrayList<>();
     public final int[] backgrounds = {R.drawable.bg_1, R.drawable.bg_2, R.drawable.bg_3, R.drawable.bg_4,
             R.drawable.bg_5, R.drawable.bg_6, R.drawable.bg_7, R.drawable.bg_8, R.drawable.bg_9};
 
-    private int style;
-    private int tileWidth;
-    private Typeface face;
+    private Typeface uiFace;
+    private final Handler ticker = new Handler(Looper.getMainLooper());
+    private final Runnable tick = new Runnable() {
+        @Override
+        public void run() {
+            refreshPreview();
+            ticker.postDelayed(this, 1000);
+        }
+    };
 
     public final class Row {
         public Runnable action;
@@ -84,6 +90,14 @@ public class HomeOptionsActivity extends Activity {
         return sb.toString();
     }
 
+    private static String ar(int v) {
+        StringBuilder sb = new StringBuilder();
+        for (char ch : String.valueOf(v).toCharArray()) {
+            sb.append(ch >= '0' && ch <= '9' ? AR[ch - '0'] : ch);
+        }
+        return sb.toString();
+    }
+
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
@@ -91,19 +105,28 @@ public class HomeOptionsActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        face = getResources().getFont(R.font.thmanyah);
-        style = getSharedPreferences("home_ui", 0).getInt("options_style", 0);
+        uiFace = getResources().getFont(R.font.thmanyah);
         setContentView(buildRoot());
         buildRows();
         applyBackground(getSharedPreferences("home_ui", 0).getInt("bg", -1));
         refreshPreview();
-        View first = (style == 2 && gridContainer != null && gridContainer.getChildCount() > 0)
-                ? ((LinearLayout) gridContainer.getChildAt(0)).getChildAt(
-                        ((LinearLayout) gridContainer.getChildAt(0)).getChildCount() - 1)
-                : (list.getChildCount() > 0 ? list.getChildAt(0) : null);
-        if (first != null) {
+        if (list.getChildCount() > 0) {
+            View first = list.getChildAt(0);
             first.post(first::requestFocus);
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshPreview();
+        ticker.postDelayed(tick, 1000);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        ticker.removeCallbacks(tick);
     }
 
     // ---------------------------------------------------------------- layout
@@ -127,71 +150,45 @@ public class HomeOptionsActivity extends Activity {
 
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(48), dp(34), dp(48), dp(28));
+        content.setPadding(dp(48), dp(30), dp(48), dp(26));
         frame.addView(content, new FrameLayout.LayoutParams(-1, -1));
 
         TextView title = new TextView(this);
         title.setText("خيارات الشاشة");
         title.setTextColor(0xFFF3E4C8);
         title.setTextSize(30);
-        title.setTypeface(face);
+        title.setTypeface(uiFace);
         content.addView(title);
 
         TextView hint = new TextView(this);
         hint.setText("↑ ↓ للتنقّل   ·   ← → للتغيير   ·   رجوع للخروج");
         hint.setTextColor(0xFF8A7B61);
         hint.setTextSize(13);
-        hint.setTypeface(face);
+        hint.setTypeface(uiFace);
         LinearLayout.LayoutParams hintLp = new LinearLayout.LayoutParams(-2, -2);
         hintLp.topMargin = dp(4);
-        hintLp.bottomMargin = dp(16);
+        hintLp.bottomMargin = dp(14);
         content.addView(hint, hintLp);
 
         FrameLayout body = new FrameLayout(this);
         content.addView(body, new LinearLayout.LayoutParams(-1, 0, 1f));
 
-        if (style == 2) {
-            buildGrid(body);
-        } else if (style == 1) {
-            buildSplit(body);
-        } else {
-            buildSingle(body);
-        }
-        return root;
-    }
-
-    private void buildSingle(FrameLayout body) {
-        ScrollView scroll = new ScrollView(this);
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.setClipToPadding(false);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -1);
-        lp.setMargins(dp(4), 0, dp(4), 0);
-        body.addView(scroll, lp);
-
-        list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(list, new FrameLayout.LayoutParams(-1, -2));
-    }
-
-    private void buildSplit(FrameLayout body) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         body.addView(row, new FrameLayout.LayoutParams(-1, -1));
 
-        // البطاقة تُضاف أولًا فتقع يسارًا، والقائمة بعدها تقع يمينًا.
+        // البطاقة تُضاف أولًا ⇒ يسار، والقائمة بعدها ⇒ يمين.
         previewCard = new FrameLayout(this);
         previewCard.setBackgroundResource(R.drawable.option_row_bg);
-        previewCard.setClipToOutline(true);
-        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(dp(360), dp(230));
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(dp(350), dp(232));
         cardLp.topMargin = dp(10);
-        cardLp.setMarginEnd(dp(26));
+        cardLp.setMarginEnd(dp(28));
         row.addView(previewCard, cardLp);
 
-        ImageView thumb = new ImageView(this);
-        thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        thumb.setAlpha(0.8f);
-        previewCard.addView(thumb, new FrameLayout.LayoutParams(-1, -1));
-        previewThumb = thumb;
+        previewThumb = new ImageView(this);
+        previewThumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        previewThumb.setAlpha(0.8f);
+        previewCard.addView(previewThumb, new FrameLayout.LayoutParams(-1, -1));
 
         View shade = new View(this);
         shade.setBackgroundColor(0x59000000);
@@ -200,23 +197,30 @@ public class HomeOptionsActivity extends Activity {
         LinearLayout cardInner = new LinearLayout(this);
         cardInner.setOrientation(LinearLayout.VERTICAL);
         cardInner.setGravity(Gravity.CENTER);
-        cardInner.setPadding(0, 0, 0, dp(14));
+        cardInner.setPadding(dp(10), 0, dp(10), dp(12));
         previewCard.addView(cardInner, new FrameLayout.LayoutParams(-1, -1));
 
         previewTime = new TextView(this);
         previewTime.setTextColor(0xFFF6E7C9);
-        previewTime.setTextSize(36);
-        previewTime.setTypeface(face);
+        previewTime.setTextSize(34);
         previewTime.setGravity(Gravity.CENTER);
         cardInner.addView(previewTime);
 
         previewDate = new TextView(this);
         previewDate.setTextColor(0xFFD7C7A6);
         previewDate.setTextSize(12);
-        previewDate.setTypeface(face);
         previewDate.setGravity(Gravity.CENTER);
         previewDate.setPadding(0, dp(6), 0, 0);
         cardInner.addView(previewDate);
+
+        previewApps = new TextView(this);
+        previewApps.setTextColor(0xFFC9B58C);
+        previewApps.setTextSize(9);
+        previewApps.setGravity(Gravity.CENTER);
+        previewApps.setPadding(0, dp(12), 0, 0);
+        previewApps.setSingleLine(true);
+        previewApps.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        cardInner.addView(previewApps);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
@@ -225,25 +229,9 @@ public class HomeOptionsActivity extends Activity {
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(list, new FrameLayout.LayoutParams(-1, -2));
+
+        return root;
     }
-
-    private void buildGrid(FrameLayout body) {
-        ScrollView scroll = new ScrollView(this);
-        scroll.setVerticalScrollBarEnabled(false);
-        body.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
-
-        gridContainer = new LinearLayout(this);
-        gridContainer.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(gridContainer, new FrameLayout.LayoutParams(-1, -2));
-
-        list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        list.setVisibility(View.GONE);
-        body.addView(list, new ViewGroup.LayoutParams(0, 0));
-    }
-
-    private LinearLayout gridContainer;
-    private int gridCount;
 
     // ----------------------------------------------------------------- rows
 
@@ -265,11 +253,6 @@ public class HomeOptionsActivity extends Activity {
         addChoice("شاشة الأذان", adhanNames, adhan < 0 ? 0 : Math.min(adhan, 7),
                 new HomeOptionsActivity$$ExternalSyntheticLambda7(this));
 
-        addChoice("شكل الخيارات", STYLE_NAMES, style, index -> {
-            getSharedPreferences("home_ui", 0).edit().putInt("options_style", index).apply();
-            recreate();
-        });
-
         addAction("تجربة الأذان", "تشغيل", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 6));
         addAction("تجربة تنبيه الطقس", "شكل التنبيه على الواجهة", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 7));
         addAction("تجربة الورد", "البطاقة على الواجهة", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 1));
@@ -288,7 +271,7 @@ public class HomeOptionsActivity extends Activity {
         row.view.setOnClickListener(new AdhanActivity$$ExternalSyntheticLambda5(row, 1));
         row.view.setOnKeyListener(new HomeOptionsActivity$$ExternalSyntheticLambda14(row));
         rows.add(row);
-        attach(row.view);
+        list.addView(row.view);
     }
 
     public void addChoice(String label, String[] values, int index, IntConsumer onChange) {
@@ -299,28 +282,7 @@ public class HomeOptionsActivity extends Activity {
         row.view = rowView(label, row);
         row.show();
         rows.add(row);
-        attach(row.view);
-
-    }
-
-    private void attach(View view) {
-        if (style == 2 && gridContainer != null) {
-            int n = gridCount++;
-            int rowIndex = n / 3;
-            int col = n % 3;
-            while (gridContainer.getChildCount() <= rowIndex) {
-                LinearLayout row = new LinearLayout(this);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                gridContainer.addView(row, new LinearLayout.LayoutParams(-1, -2));
-            }
-            LinearLayout target = (LinearLayout) gridContainer.getChildAt(rowIndex);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(100), 1f);
-            lp.setMargins(dp(6), dp(6), dp(6), dp(6));
-            // الصف LTR: الإضافة في المقدمة تجعل أول خيار في أقصى اليمين.
-            target.addView(view, 0, lp);
-        } else {
-            list.addView(view);
-        }
+        list.addView(row.view);
     }
 
     public final void applyBackground(int index) {
@@ -332,11 +294,16 @@ public class HomeOptionsActivity extends Activity {
         }
     }
 
-    /** معاينة الساعة بخلفية الشاشة — بدون معاينة لشكل الخط أو حجمه. */
+    /** معاينة حيّة: خلفية + ساعة (١٢/٢٤) + شكل الخط + تطبيقات الواجهة، بمقاسات ثابتة. */
     public final void refreshPreview() {
         if (previewTime == null) {
             return;
         }
+        Typeface font = WordOfDay.typeface(this);
+        previewTime.setTypeface(font);
+        previewDate.setTypeface(font);
+        previewApps.setTypeface(font);
+
         Calendar c = Calendar.getInstance();
         String time;
         if (getSharedPreferences("home_ui", 0).getBoolean("clock24", false)) {
@@ -351,90 +318,65 @@ public class HomeOptionsActivity extends Activity {
         }
         previewTime.setText(time);
         previewDate.setText(new SimpleDateFormat("EEEE، d MMMM", new Locale("ar")).format(c.getTime()));
+        previewApps.setText(appsLine());
     }
 
-    private static String ar(int v) {
+    /** أسماء أول ٤ تطبيقات في الواجهة — تعكس ما يختاره المستخدم. */
+    private String appsLine() {
+        PackageManager pm = getPackageManager();
         StringBuilder sb = new StringBuilder();
-        for (char ch : String.valueOf(v).toCharArray()) {
-            sb.append(ch >= '0' && ch <= '9' ? AR[ch - '0'] : ch);
+        int shown = 0;
+        for (String pkg : WordOfDay.homeApps(this)) {
+            if (shown >= 4) {
+                break;
+            }
+            try {
+                String label = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
+                if (sb.length() > 0) {
+                    sb.append("  ✦  ");
+                }
+                sb.append(label);
+                shown++;
+            } catch (Exception ignored) {
+            }
         }
         return sb.toString();
     }
 
-    private final android.os.Handler previewTick = new android.os.Handler(android.os.Looper.getMainLooper());
-    private final Runnable previewRunnable = new Runnable() {
-        @Override
-        public void run() {
-            refreshPreview();
-            previewTick.postDelayed(this, 1000);
-        }
-    };
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        previewTick.postDelayed(previewRunnable, 1000);
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        previewTick.removeCallbacks(previewRunnable);
-    }
-
     private LinearLayout rowView(String label, Row row) {
-        // نفس بنية الشاشة الأصلية (مجربة على الأجهزة) — تتغيّر الأحجام فقط في وضع البطاقات.
         LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(style == 2 ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        layout.setOrientation(LinearLayout.HORIZONTAL);
         layout.setGravity(Gravity.CENTER_VERTICAL);
         layout.setBackgroundResource(R.drawable.option_row_bg);
         layout.setFocusable(true);
         layout.setClickable(true);
-        layout.setPadding(dp(22), dp(style == 2 ? 14 : 12), dp(22), dp(style == 2 ? 14 : 12));
+        layout.setPadding(dp(22), dp(12), dp(22), dp(12));
 
         TextView valueView = new TextView(this);
-        valueView.setTextSize(style == 2 ? 21 : 18);
+        valueView.setTextSize(18);
         valueView.setTextColor(0xFFE9C77F);
-        valueView.setTypeface(face);
-        valueView.setGravity(style == 2 ? Gravity.RIGHT : Gravity.LEFT);
+        valueView.setTypeface(uiFace);
+        valueView.setGravity(Gravity.LEFT);
         row.value = valueView;
 
         TextView labelView = new TextView(this);
         labelView.setText(label);
-        labelView.setTextSize(style == 2 ? 15 : 19);
+        labelView.setTextSize(19);
         labelView.setTextColor(0xFFCDBFA6);
-        labelView.setTypeface(face);
-        labelView.setGravity(style == 2 ? Gravity.RIGHT : Gravity.RIGHT);
+        labelView.setTypeface(uiFace);
+        labelView.setGravity(Gravity.RIGHT);
 
-        if (style == 2) {
-            layout.addView(labelView, new LinearLayout.LayoutParams(-1, -2));
-            LinearLayout.LayoutParams valueLp = new LinearLayout.LayoutParams(-1, -2);
-            valueLp.topMargin = dp(4);
-            layout.addView(valueView, valueLp);
-        } else {
-            layout.addView(valueView, new LinearLayout.LayoutParams(-2, -2));
-            LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(0, -2, 1f);
-            labelLp.leftMargin = dp(24);
-            layout.addView(labelView, labelLp);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-            lp.bottomMargin = dp(9);
-            layout.setLayoutParams(lp);
-        }
+        layout.addView(valueView, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(0, -2, 1f);
+        labelLp.leftMargin = dp(24);
+        layout.addView(labelView, labelLp);
 
-        if (style == 2) {
-            // في البطاقات: الأسهم تتنقّل بين البطاقات، و OK يغيّر القيمة.
-            layout.setOnKeyListener((v, keyCode, event) -> false);
-            layout.setOnClickListener(v -> {
-                if (row.values != null) {
-                    cycle(row, 1);
-                } else if (row.action != null) {
-                    row.action.run();
-                }
-            });
-        } else {
-            layout.setOnKeyListener(new HomeAppsActivity$$ExternalSyntheticLambda2(this, row, 2));
-            layout.setOnClickListener(new AppAdapter$$ExternalSyntheticLambda0(this, row, 2));
-        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.bottomMargin = dp(9);
+        layout.setLayoutParams(lp);
+
+        layout.setOnKeyListener(new HomeAppsActivity$$ExternalSyntheticLambda2(this, row, 2));
+        layout.setOnClickListener(new AppAdapter$$ExternalSyntheticLambda0(this, row, 2));
         return layout;
     }
 
