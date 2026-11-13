@@ -9,3 +9,6 @@ build/
 .cxx
 *.apk
 *.log
+keystore.properties
+*.jks
+keys/

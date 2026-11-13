@@ -27,7 +27,7 @@ public class WordActivity extends Activity {
         super.onCreate(bundle);
         getWindow().addFlags(128);
         setContentView(R.layout.activity_word);
-        Typeface typefaceCreateFromAsset = Typeface.createFromAsset(getAssets(), "fonts/thmanyah.ttf");
+        Typeface typefaceCreateFromAsset = Typeface.createFromAsset(getAssets(), "fonts/tajawal.ttf");
         Typeface typefaceCreateFromAsset2 = Typeface.createFromAsset(getAssets(), "fonts/amiri.ttf");
         Typeface typefaceCreateFromAsset3 = Typeface.createFromAsset(getAssets(), "fonts/aref.ttf");
         TextView textView = (TextView) findViewById(R.id.wordVerse);

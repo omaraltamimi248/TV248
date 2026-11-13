@@ -107,7 +107,7 @@ public class HomeAppsActivity extends Activity {
             textView2.setText(str5);
             textView2.setTextSize(2, 21.0f);
             textView2.setTextColor(-856608);
-            textView2.setTypeface(getResources().getFont(R.font.thmanyah));
+            textView2.setTypeface(getResources().getFont(R.font.tajawal));
             textView2.setGravity(5);
             linearLayout2.addView(textView2, new LinearLayout.LayoutParams(0, -2, 1.0f));
             linearLayout2.setOnClickListener(new AppAdapter$$ExternalSyntheticLambda0(this, str4, textView));

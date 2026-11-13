@@ -121,7 +121,7 @@ public class AdhanActivity extends Activity {
             i = intExtra == 5 ? R.layout.adhan_mutlaq : R.layout.adhan_kingfahd;
         }
         setContentView(i);
-        Typeface typefaceCreateFromAsset = Typeface.createFromAsset(getAssets(), "fonts/thmanyah.ttf");
+        Typeface typefaceCreateFromAsset = Typeface.createFromAsset(getAssets(), "fonts/tajawal.ttf");
         Typeface typefaceCreateFromAsset2 = Typeface.createFromAsset(getAssets(), "fonts/aref.ttf");
         String stringExtra = getIntent().getStringExtra("prayer");
         if (stringExtra == null || stringExtra.isEmpty()) {

@@ -48,7 +48,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:singleLine="true"
-            android:fontFamily="@font/thmanyah"
+            android:fontFamily="@font/tajawal"
             android:letterSpacing="0.02"
             android:fontVariationSettings="&apos;wght&apos; 400"/>
         <LinearLayout
@@ -65,7 +65,7 @@
                 android:layout_height="wrap_content"
                 android:text="٠:٠٠"
                 android:includeFontPadding="true"
-                android:fontFamily="@font/thmanyah"
+                android:fontFamily="@font/tajawal"
                 android:letterSpacing="-0.02"
                 android:fontVariationSettings="&apos;wght&apos; 700"/>
         </LinearLayout>
@@ -90,7 +90,7 @@
             android:layout_marginTop="2dp"
             android:singleLine="true"
             android:includeFontPadding="true"
-            android:fontFamily="@font/thmanyah"
+            android:fontFamily="@font/tajawal"
             android:fontVariationSettings="&apos;wght&apos; 400"/>
         <TextView
             android:textSize="11sp"
@@ -102,7 +102,7 @@
             android:layout_marginTop="2dp"
             android:singleLine="true"
             android:includeFontPadding="true"
-            android:fontFamily="@font/thmanyah"
+            android:fontFamily="@font/tajawal"
             android:fontVariationSettings="&apos;wght&apos; 400"/>
         <LinearLayout
             android:orientation="vertical"
@@ -152,7 +152,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:fontFamily="@font/thmanyah"/>
+                android:fontFamily="@font/tajawal"/>
             <View
                 android:background="#8a6b3355"
                 android:layout_width="match_parent"
@@ -171,7 +171,7 @@
                 android:layout_marginTop="6dp"
                 android:maxLines="3"
                 android:lineSpacingMultiplier="1.25"
-                android:fontFamily="@font/thmanyah"/>
+                android:fontFamily="@font/tajawal"/>
             <TextView
                 android:textSize="11sp"
                 android:textColor="#46381f"
@@ -191,7 +191,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:fontFamily="@font/thmanyah"/>
+                android:fontFamily="@font/tajawal"/>
         </LinearLayout>
     </LinearLayout>
     <LinearLayout
@@ -232,7 +232,7 @@
                 android:layout_height="wrap_content"
                 android:text="—"
                 android:includeFontPadding="true"
-                android:fontFamily="@font/thmanyah"
+                android:fontFamily="@font/tajawal"
                 android:textDirection="ltr"
                 android:layout_marginStart="10dp"
                 android:fontVariationSettings="&apos;wght&apos; 700"/>
@@ -256,7 +256,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text=""
-            android:fontFamily="@font/thmanyah"
+            android:fontFamily="@font/tajawal"
             android:fontVariationSettings="&apos;wght&apos; 400"/>
         <TextView
             android:textSize="12sp"
@@ -267,7 +267,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:text=""
-            android:fontFamily="@font/thmanyah"
+            android:fontFamily="@font/tajawal"
             android:fontVariationSettings="&apos;wght&apos; 400"/>
         <TextView
             android:textSize="14sp"
@@ -277,7 +277,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text=""
-            android:fontFamily="@font/thmanyah"
+            android:fontFamily="@font/tajawal"
             android:fontVariationSettings="&apos;wght&apos; 500"/>
         <LinearLayout
             android:orientation="vertical"
@@ -318,7 +318,7 @@
                 android:id="@+id/sportsCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/thmanyah"
+                android:fontFamily="@font/tajawal"
                 android:layout_marginStart="10dp"/>
             <View
                 android:id="@+id/sportsRule"
@@ -340,7 +340,7 @@
             android:maxLines="1"
             android:singleLine="true"
             android:lineSpacingExtra="3dp"
-            android:fontFamily="@font/thmanyah"/>
+            android:fontFamily="@font/tajawal"/>
         <LinearLayout
             android:gravity="center"
             android:orientation="horizontal"
@@ -367,7 +367,7 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:singleLine="true"
-                android:fontFamily="@font/thmanyah"
+                android:fontFamily="@font/tajawal"
                 android:layout_marginStart="12dp"/>
         </LinearLayout>
     </LinearLayout>
@@ -404,7 +404,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="خيارات"
-            android:fontFamily="@font/thmanyah"
+            android:fontFamily="@font/tajawal"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"/>
         <HorizontalScrollView
@@ -436,7 +436,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
         android:text=""
-        android:fontFamily="@font/thmanyah"
+        android:fontFamily="@font/tajawal"
         android:letterSpacing="0.14"/>
     <FrameLayout
         android:id="@+id/gridWrap"
@@ -473,7 +473,7 @@
         android:singleLine="true"
         android:includeFontPadding="false"
         android:alpha="0"
-        android:fontFamily="@font/thmanyah"
+        android:fontFamily="@font/tajawal"
         android:layout_marginStart="56dp"
         android:letterSpacing="0"
         android:fontVariationSettings="&apos;wght&apos; 400"/>

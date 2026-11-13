@@ -28,7 +28,7 @@ public class WordSettingsActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        face = getResources().getFont(R.font.thmanyah);
+        face = getResources().getFont(R.font.tajawal);
 
         FrameLayout root = new FrameLayout(this);
         View bg = new View(this);

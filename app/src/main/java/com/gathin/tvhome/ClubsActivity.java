@@ -29,7 +29,7 @@ public class ClubsActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        face = getResources().getFont(R.font.thmanyah);
+        face = getResources().getFont(R.font.tajawal);
         comp = getIntent().getIntExtra("comp", 649);
 
         FrameLayout root = new FrameLayout(this);

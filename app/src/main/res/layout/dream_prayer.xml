@@ -40,7 +40,7 @@
                         android:layout_height="wrap_content"
                         android:text=""
                         android:includeFontPadding="false"
-                        android:fontFamily="@font/thmanyah"/>
+                        android:fontFamily="@font/tajawal"/>
                     <TextView
                         android:textSize="15sp"
                         android:textColor="#b3ffffff"
@@ -48,7 +48,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text=""
-                        android:fontFamily="@font/thmanyah"
+                        android:fontFamily="@font/tajawal"
                         android:layout_marginStart="6dp"/>
                 </LinearLayout>
                 <View
@@ -66,7 +66,7 @@
                     android:layout_height="wrap_content"
                     android:text=""
                     android:includeFontPadding="false"
-                    android:fontFamily="@font/thmanyah"/>
+                    android:fontFamily="@font/tajawal"/>
                 <TextView
                     android:textSize="11sp"
                     android:textColor="#80ffffff"
@@ -77,7 +77,7 @@
                     android:layout_marginTop="2dp"
                     android:text=""
                     android:includeFontPadding="false"
-                    android:fontFamily="@font/thmanyah"/>
+                    android:fontFamily="@font/tajawal"/>
             </LinearLayout>
             <LinearLayout
                 android:gravity="center"
@@ -136,7 +136,7 @@
                         android:layout_height="wrap_content"
                         android:text="—"
                         android:includeFontPadding="false"
-                        android:fontFamily="@font/thmanyah"/>
+                        android:fontFamily="@font/tajawal"/>
                     <TextView
                         android:textSize="26sp"
                         android:id="@+id/weatherIcon"
@@ -156,7 +156,7 @@
                     android:layout_marginTop="1dp"
                     android:text=""
                     android:includeFontPadding="false"
-                    android:fontFamily="@font/thmanyah"/>
+                    android:fontFamily="@font/tajawal"/>
                 <TextView
                     android:textSize="14sp"
                     android:textColor="#ffd9b36a"
@@ -167,7 +167,7 @@
                     android:layout_marginTop="3dp"
                     android:text=""
                     android:includeFontPadding="false"
-                    android:fontFamily="@font/thmanyah"/>
+                    android:fontFamily="@font/tajawal"/>
             </LinearLayout>
         </LinearLayout>
         <LinearLayout
@@ -204,7 +204,7 @@
                         android:layout_height="wrap_content"
                         android:text="٧ أيام"
                         android:includeFontPadding="false"
-                        android:fontFamily="@font/thmanyah"/>
+                        android:fontFamily="@font/tajawal"/>
                     <View
                         android:layout_width="0dp"
                         android:layout_height="1dp"
@@ -216,7 +216,7 @@
                         android:layout_height="wrap_content"
                         android:text="توقعات الأمطار"
                         android:includeFontPadding="false"
-                        android:fontFamily="@font/thmanyah"/>
+                        android:fontFamily="@font/tajawal"/>
                     <TextView
                         android:textSize="14sp"
                         android:layout_width="wrap_content"
@@ -264,7 +264,7 @@
                             android:layout_height="wrap_content"
                             android:text=""
                             android:includeFontPadding="false"
-                            android:fontFamily="@font/thmanyah"/>
+                            android:fontFamily="@font/tajawal"/>
                         <View
                             android:layout_width="0dp"
                             android:layout_height="1dp"
@@ -276,7 +276,7 @@
                             android:layout_height="wrap_content"
                             android:text="مباريات اليوم"
                             android:includeFontPadding="false"
-                            android:fontFamily="@font/thmanyah"/>
+                            android:fontFamily="@font/tajawal"/>
                         <TextView
                             android:textSize="14sp"
                             android:layout_width="wrap_content"
@@ -325,7 +325,7 @@
                             android:layout_height="wrap_content"
                             android:text=""
                             android:includeFontPadding="false"
-                            android:fontFamily="@font/thmanyah"/>
+                            android:fontFamily="@font/tajawal"/>
                         <View
                             android:layout_width="0dp"
                             android:layout_height="1dp"
@@ -337,7 +337,7 @@
                             android:layout_height="wrap_content"
                             android:text="نتائج الأمس"
                             android:includeFontPadding="false"
-                            android:fontFamily="@font/thmanyah"/>
+                            android:fontFamily="@font/tajawal"/>
                         <TextView
                             android:textSize="14sp"
                             android:layout_width="wrap_content"
@@ -373,6 +373,6 @@
             android:layout_marginTop="2dp"
             android:text=""
             android:includeFontPadding="false"
-            android:fontFamily="@font/thmanyah"/>
+            android:fontFamily="@font/tajawal"/>
     </LinearLayout>
 </FrameLayout>

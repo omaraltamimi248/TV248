@@ -24,7 +24,7 @@ public abstract class WordOfDay {
     public static final String[] HADITHS = {"«إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى»", "«المسلم من سلم المسلمون من لسانه ويده، والمهاجر من هجر ما نهى الله عنه»", "«لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه»", "«من كان يؤمن بالله واليوم الآخر فليقل خيرًا أو ليصمت»", "«الكلمة الطيبة صدقة»", "«اتقوا النار ولو بشق تمرة»", "«الطهور شطر الإيمان»", "«خيركم من تعلم القرآن وعلمه»", "«من قرأ حرفًا من كتاب الله فله به حسنة»", "«اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه»", "«الراحمون يرحمهم الرحمن»", "«من لا يرحم لا يُرحم»", "«تبسّمك في وجه أخيك صدقة»", "«أحب الأعمال إلى الله أدومها وإن قلّ»", "«من سلك طريقًا يلتمس فيه علمًا سهّل الله له طريقًا إلى الجنة»", "«الدال على الخير كفاعله»", "«من حسن إسلام المرء تركه ما لا يعنيه»", "«المرء مع من أحب»"};
     public static final String[] HADITH_REFS = {"صحيح البخاري · ١", "صحيح البخاري · ١٠", "صحيح البخاري · ١٣", "صحيح البخاري · ٦٠١٨", "صحيح البخاري · ٢٩٨٩", "صحيح البخاري · ١٤١٧", "صحيح البخاري · ٣٤", "صحيح البخاري · ٥٠٢٧", "صحيح البخاري · ٤٩٣٧", "صحيح البخاري · ٥٠٢٧", "صحيح البخاري · ٦٠٠٩", "صحيح البخاري · ٥٩٩٧", "صحيح البخاري · ٥٨٦٥", "صحيح البخاري · ٦٤٦٤", "صحيح البخاري · ٨٠", "صحيح البخاري · ٦٤٧١", "صحيح البخاري · ٦١٢٦", "صحيح البخاري · ٦١٦٨"};
     public static final String[] NAMES = {"الفجر", "الظهر", "العصر", "المغرب", "العشاء"};
-    public static final String[] FONTS = {"thmanyah", "aref", "amiri", "cairo", "tajawal", "almarai", "changa", "elmessiri", "lemonada", "markazi", "mada", "notokufi", "notonaskh", "reemkufi", "scheherazade"};
+    public static final String[] FONTS = {"tajawal", "aref", "amiri", "cairo", "tajawal", "almarai", "changa", "elmessiri", "lemonada", "markazi", "mada", "notokufi", "notonaskh", "reemkufi", "scheherazade"};
     public static final String[] FONT_NAMES = {"ثمانية", "عارف رقعة", "أميري", "القاهرة", "تجوال", "المراعي", "تشانغا", "المصري", "ليموندا", "مركزي", "مدى", "كوفي نوتو", "نسخ نوتو", "ريم كوفي", "شهرزاد"};
     public static final float[] SCALES = {0.7f, 0.78f, 0.86f, 0.94f, 1.0f, 1.06f, 1.12f, 1.18f, 1.25f, 1.32f};
     public static final String[] SIZE_NAMES = {"١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "١٠"};
@@ -213,6 +213,9 @@ public abstract class WordOfDay {
     }
 
     public static void schedule(Context context) {
+        if (!context.getSharedPreferences("home_ui", 0).getBoolean("adhan_on", true)) {
+            return;
+        }
         AlarmManager alarmManager = (AlarmManager) context.getSystemService("alarm");
         if (alarmManager == null) {
             return;

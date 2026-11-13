@@ -681,7 +681,7 @@ public class PrayerDream extends DreamService {
     }
 
     public final Typeface font() {
-        Typeface typefaceCreateFromResourcesFamilyXml = isRestricted() ? null : ResourcesCompat.getFont(this, R.font.thmanyah);
+        Typeface typefaceCreateFromResourcesFamilyXml = isRestricted() ? null : ResourcesCompat.getFont(this, R.font.tajawal);
         return typefaceCreateFromResourcesFamilyXml == null ? Typeface.DEFAULT : Typeface.create(typefaceCreateFromResourcesFamilyXml, 0);
     }
 

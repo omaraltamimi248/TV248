@@ -113,7 +113,7 @@ public class HomeOptionsActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        uiFace = getResources().getFont(R.font.thmanyah);
+        uiFace = getResources().getFont(R.font.tajawal);
         setContentView(buildRoot());
         buildRows();
         applyBackground(getSharedPreferences("home_ui", 0).getInt("bg", -1));

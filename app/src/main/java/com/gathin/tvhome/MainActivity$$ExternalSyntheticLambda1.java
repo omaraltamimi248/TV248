@@ -61,9 +61,10 @@ public final class MainActivity$$ExternalSyntheticLambda1 implements Runnable {
 
     /** المباريات: اليوم + أمس، ثم إعادة الجدولة حسب وجود مباراة مباشرة. */
     private static void refreshSports(MainActivity a) {
-        ArrayList<String[]> today = SportsSettings.showToday(a)
+        boolean sportsOn = a.getSharedPreferences("home_ui", 0).getBoolean("sports_on", true);
+        ArrayList<String[]> today = sportsOn && SportsSettings.showToday(a)
                 ? MainActivity.fetchGames(a, 0) : new ArrayList<>();
-        ArrayList<String[]> yesterday = SportsSettings.showYesterday(a)
+        ArrayList<String[]> yesterday = sportsOn && SportsSettings.showYesterday(a)
                 ? MainActivity.fetchGames(a, -1) : new ArrayList<>();
         a.infoHandler.post(new MainActivity$$ExternalSyntheticLambda17(a, today, yesterday));
         long delay = a.anyLive ? 60000L : 900000L;

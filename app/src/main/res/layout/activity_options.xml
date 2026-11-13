@@ -45,7 +45,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="يمين ويسار تغيّر القيمة · رجوع يخرج"
-            android:fontFamily="@font/thmanyah"/>
+            android:fontFamily="@font/tajawal"/>
         <LinearLayout
             android:orientation="horizontal"
             android:layout_width="match_parent"
@@ -116,7 +116,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:text="معاينة"
-                    android:fontFamily="@font/thmanyah"/>
+                    android:fontFamily="@font/tajawal"/>
             </LinearLayout>
             <ScrollView
                 android:scrollbars="none"

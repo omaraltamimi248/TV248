@@ -200,7 +200,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     String str3 = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
                     for (int i6 = 0; i6 < 5; i6++) {
                         long j = mainActivity.prayerAt[i6];
-                        if (j > 0 && jCurrentTimeMillis >= j && jCurrentTimeMillis - j <= 150000) {
+                        if (j > 0 && jCurrentTimeMillis >= j && jCurrentTimeMillis - j <= 150000
+                                && mainActivity.getSharedPreferences("home_ui", 0).getBoolean("adhan_on", true)) {
                             String str4 = "adhan_" + i6 + "_" + str3;
                             SharedPreferences sharedPreferences = mainActivity.getSharedPreferences("home_info", 0);
                             if (!sharedPreferences.getBoolean(str4, false)) {
@@ -952,6 +953,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             getSharedPreferences("home_info", 0).edit().remove("word_day").remove("word_v1").remove("word_v2").putInt("word_next", getIntent().getIntExtra("word_start", 1)).apply();
         }
         super.onCreate(bundle);
+        if (!getSharedPreferences("home_ui", MODE_PRIVATE).getBoolean("setup_done", false)) {
+            startActivity(new android.content.Intent(this, SetupActivity.class));
+        }
         setContentView(R.layout.activity_main);
         this.density = getResources().getDisplayMetrics().density;
         COLUMNS = Math.max(1, getResources().getInteger(R.integer.columns));
@@ -1816,7 +1820,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         float f = getResources().getDisplayMetrics().density;
-        Typeface typefaceCreateFromAsset = Typeface.createFromAsset(getAssets(), "fonts/thmanyah.ttf");
+        Typeface typefaceCreateFromAsset = Typeface.createFromAsset(getAssets(), "fonts/tajawal.ttf");
         int iMin = Math.min(arrayList.size(), 3);
         int i4 = 0;
         int i5 = 0;

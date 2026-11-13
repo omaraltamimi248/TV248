@@ -50,7 +50,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="حان الآن وقت صلاة"
-            android:fontFamily="@font/thmanyah"/>
+            android:fontFamily="@font/tajawal"/>
         <TextView
             android:textSize="46sp"
             android:textColor="#f3d9a4"
@@ -79,7 +79,7 @@
             android:shadowDy="2"
             android:shadowRadius="10"
             android:lineSpacingExtra="7dp"
-            android:fontFamily="@font/thmanyah"/>
+            android:fontFamily="@font/tajawal"/>
         <TextView
             android:textSize="20sp"
             android:textColor="#efe6d4"
@@ -88,6 +88,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:text="٥:٣٧ م"
-            android:fontFamily="@font/thmanyah"/>
+            android:fontFamily="@font/tajawal"/>
     </LinearLayout>
 </FrameLayout>

@@ -27,7 +27,7 @@
                 android:id="@+id/appsCounter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/thmanyah"/>
+                android:fontFamily="@font/tajawal"/>
             <TextView
                 android:background="#40d9b36a"
                 android:layout_width="0dp"
@@ -51,7 +51,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="وسط يضيف أو يشيل · يمين ويسار يغيّر الترتيب"
-            android:fontFamily="@font/thmanyah"/>
+            android:fontFamily="@font/tajawal"/>
         <ScrollView
             android:scrollbars="none"
             android:layout_width="match_parent"
