@@ -286,6 +286,30 @@ public class HomeOptionsActivity extends Activity {
                 SportsSettings.showYesterday(this) ? 0 : 1,
                 i -> SportsSettings.setShowYesterday(this, i == 0));
 
+        String[] preValues = {"بدون", "٥ دقائق", "١٠ دقائق", "١٥ دقيقة"};
+        int[] preMinutes = {0, 5, 10, 15};
+        int preIdx = 2;
+        for (int i = 0; i < preMinutes.length; i++) {
+            if (preMinutes[i] == p.getInt("pre_minutes", 10)) {
+                preIdx = i;
+            }
+        }
+        final int[] preSel = {preIdx};
+        addChoice("تنبيه قبل الأذان", preValues, preIdx,
+                i -> p.edit().putInt("pre_minutes", preMinutes[i]).apply());
+
+        addChoice("الوضع الليلي", new String[]{"✓", "—"},
+                p.getBoolean("night_mode", true) ? 0 : 1,
+                i -> {
+                    p.edit().putBoolean("night_mode", i == 0).apply();
+                    applyBackground(p.getInt("bg", -1));
+                });
+
+        addAction("تحديث التطبيق", "فحص وتحميل نسخة جديدة", this::checkUpdate);
+
+        addAction("النسخة الاحتياطية", "تصدير واسترجاع الإعدادات",
+                () -> startActivity(new android.content.Intent(this, BackupActivity.class)));
+
         addAction("تجربة الأذان", "تشغيل", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 6));
         addAction("الورد", "معلوماته وإعداداته", () -> startActivity(new android.content.Intent(this, WordSettingsActivity.class)));
         addAction("الشبكة", "فتح إعدادات Wi-Fi", new HomeOptionsActivity$$ExternalSyntheticLambda1(this, 3));
@@ -316,6 +340,27 @@ public class HomeOptionsActivity extends Activity {
         row.show();
         rows.add(row);
         list.addView(row.view);
+    }
+
+    /** فحص التحديث من المستودع ثم تثبيته إن وُجد. */
+    private void checkUpdate() {
+        android.widget.Toast.makeText(this, "جاري فحص التحديث…", android.widget.Toast.LENGTH_SHORT).show();
+        Updater.checkAsync(this, (available, versionName, apkUrl, error) -> {
+            if (error != null) {
+                android.widget.Toast.makeText(this, "تعذّر الفحص: " + error, android.widget.Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (!available) {
+                android.widget.Toast.makeText(this, "أنت على أحدث نسخة", android.widget.Toast.LENGTH_LONG).show();
+                return;
+            }
+            android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
+            b.setTitle("تحديث " + versionName)
+                    .setMessage("يتوفر إصدار جديد. تحميله وتثبيته الآن؟")
+                    .setPositiveButton("تحديث", (d, w) -> Updater.downloadAndInstall(this, apkUrl))
+                    .setNegativeButton("لاحقًا", null)
+                    .show();
+        });
     }
 
     public final void applyBackground(int index) {

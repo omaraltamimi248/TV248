@@ -9,6 +9,8 @@ import android.content.res.AssetManager;
 import android.graphics.Typeface;
 import android.util.Log;
 import java.io.ByteArrayOutputStream;
+import java.util.zip.GZIPInputStream;
+import org.json.JSONArray;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -136,6 +138,13 @@ public abstract class WordOfDay {
         return i;
     }
 
+    public static PendingIntent pendingPre(Context context, int i, String str, String str2) {
+        return PendingIntent.getBroadcast(context, i + 300, new Intent(context, (Class<?>) AdhanAlarmReceiver.class)
+                .setAction("com.gathin.tvhome.ADHAN_PRE")
+                .putExtra("index", i).putExtra("pre", true)
+                .putExtra("name", str).putExtra("time", str2), 201326592);
+    }
+
     public static PendingIntent pending(Context context, int i, String str, String str2) {
         return PendingIntent.getBroadcast(context, i + 100, new Intent(context, (Class<?>) AdhanAlarmReceiver.class).setAction("com.gathin.tvhome.ADHAN_ALARM").putExtra("index", i).putExtra("name", str).putExtra("time", str2), 201326592);
     }
@@ -189,14 +198,26 @@ public abstract class WordOfDay {
             int i = 1;
             int count = Math.min(2, Math.max(1, context.getSharedPreferences("home_ui", 0).getInt("word_count", 2)));
             int iMax = Math.max(1, Math.min(285, sharedPreferences.getInt("word_next", 1)));
-            String strFetch = fetch("https://api.alquran.cloud/v1/ayah/2:" + iMax + "/quran-uthmani");
-            StringBuilder sb = new StringBuilder("https://api.alquran.cloud/v1/ayah/2:");
             int i2 = Math.min(286, iMax + 1);
-            sb.append(i2);
-            sb.append("/quran-uthmani");
-            String strFetch2 = count > 1 ? fetch(sb.toString()) : "";
-            String strFetch3 = fetch("https://api.alquran.cloud/v1/ayah/2:" + iMax + "/ar.muyassar");
-            String strFetch4 = count > 1 ? fetch("https://api.alquran.cloud/v1/ayah/2:" + i2 + "/ar.muyassar") : "";
+
+            // التفسير والآيات محمّلة مسبقًا داخل التطبيق — بدون شبكة.
+            String strFetch = "";
+            String strFetch2 = "";
+            String strFetch3 = "";
+            String strFetch4 = "";
+            String[] bundled = bundledPair(context, 2, iMax, count);
+            if (bundled != null) {
+                strFetch = bundled[0];
+                strFetch2 = bundled[1];
+                strFetch3 = bundled[2];
+                strFetch4 = bundled[3];
+            }
+            if (strFetch.isEmpty()) {
+                strFetch = fetch("https://api.alquran.cloud/v1/ayah/2:" + iMax + "/quran-uthmani");
+                strFetch2 = count > 1 ? fetch("https://api.alquran.cloud/v1/ayah/2:" + i2 + "/quran-uthmani") : "";
+                strFetch3 = fetch("https://api.alquran.cloud/v1/ayah/2:" + iMax + "/ar.muyassar");
+                strFetch4 = count > 1 ? fetch("https://api.alquran.cloud/v1/ayah/2:" + i2 + "/ar.muyassar") : "";
+            }
             if (!strFetch.isEmpty() && (count == 1 || !strFetch2.isEmpty())) {
                 int i3 = sharedPreferences.getInt("word_hadith", 0);
                 String[] strArr = HADITHS;
@@ -209,6 +230,104 @@ public abstract class WordOfDay {
                 editorPutInt.putInt("word_next", i).apply();
                 Log.i("WORD", "prepared " + iMax + "-" + i2);
             }
+        }
+    }
+
+
+    /** يقرأ آية/آيتين وتفسيرهما من ملف السورة المحمّل داخل التطبيق. */
+    private static String[] bundledPair(Context context, int surah, int from, int count) {
+        InputStream in = null;
+        try {
+            in = new GZIPInputStream(context.getAssets().open(String.format(Locale.US, "quran/s%03d.json.gz", surah)));
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                bos.write(buf, 0, n);
+            }
+            JSONObject root = new JSONObject(new String(bos.toByteArray(), "UTF-8"));
+            JSONArray ayahs = root.getJSONArray("ayahs");
+            String[] out = new String[4];
+            out[0] = "";
+            out[1] = "";
+            out[2] = "";
+            out[3] = "";
+            for (int i = 0; i < ayahs.length(); i++) {
+                JSONObject a = ayahs.optJSONObject(i);
+                if (a == null) {
+                    continue;
+                }
+                int num = a.optInt("a", -1);
+                if (num == from) {
+                    out[0] = a.optString("t", "");
+                    out[2] = a.optString("f", "");
+                } else if (count > 1 && num == from + 1) {
+                    out[1] = a.optString("t", "");
+                    out[3] = a.optString("f", "");
+                }
+            }
+            return out[0].isEmpty() ? null : out;
+        } catch (Exception e) {
+            return null;
+        } finally {
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (Exception ignored) {
+                }
+            }
+        }
+    }
+
+
+    /** جلب مواقيت اليوم وتخزينها بدون واجهة (يُستخدم في مهمة منتصف الليل). */
+    public static boolean fetchTimesHeadless(Context context) {
+        try {
+            String day = new SimpleDateFormat("dd-MM-yyyy", Locale.US).format(new Date());
+            String url = "https://api.aladhan.com/v1/timings/" + day
+                    + "?latitude=27.5114&longitude=41.7208&method=4";
+            JSONObject timings = new JSONObject(fetch(url)).getJSONObject("data").getJSONObject("timings");
+            String[] keys = {"Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"};
+            SharedPreferences.Editor ed = context.getSharedPreferences("home_info", 0).edit();
+            Calendar c = Calendar.getInstance();
+            for (int i = 0; i < 5; i++) {
+                String t = timings.optString(keys[i], "").split(" ")[0];
+                String[] hm = t.split(":");
+                c.set(Calendar.HOUR_OF_DAY, Integer.parseInt(hm[0]));
+                c.set(Calendar.MINUTE, Integer.parseInt(hm[1]));
+                c.set(Calendar.SECOND, 0);
+                c.set(Calendar.MILLISECOND, 0);
+                ed.putLong("prayer_at_" + i, c.getTimeInMillis());
+                ed.putString("prayer_name_" + i, NAMES[i]);
+            }
+            ed.putString("prayer_day", new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date())).apply();
+            Log.i("ADHAN", "headless times stored");
+            return true;
+        } catch (Exception e) {
+            Log.i("ADHAN", "headless times failed: " + e);
+            return false;
+        }
+    }
+
+    /** يجدول مهمة منتصف الليل اليومية (٠٠:٠٥) لجلب المواقيت وجدولة الأذان. */
+    public static void scheduleDailyRefresh(Context context) {
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) {
+            return;
+        }
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.DAY_OF_YEAR, 1);
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.set(Calendar.MINUTE, 5);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        PendingIntent pi = PendingIntent.getBroadcast(context, 4242,
+                new Intent(context, DailyRefreshReceiver.class).setAction("com.gathin.tvhome.DAILY_REFRESH"),
+                201326592);
+        try {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pi);
+        } catch (Exception e) {
+            am.set(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pi);
         }
     }
 
@@ -231,6 +350,19 @@ public abstract class WordOfDay {
                         alarmManager.setAlarmClock(new AlarmManager.AlarmClockInfo(j, pendingIntentPending), pendingIntentPending);
                     } catch (SecurityException unused) {
                         alarmManager.setAndAllowWhileIdle(0, j, pendingIntentPending);
+                    }
+                }
+                int preMinutes = context.getSharedPreferences("home_ui", 0).getInt("pre_minutes", 10);
+                long pre = j - preMinutes * 60000L;
+                if (preMinutes > 0 && pre > System.currentTimeMillis() + 5000) {
+                    PendingIntent preIntent = pendingPre(context, i,
+                            sharedPreferences.getString("prayer_name_" + i, NAMES[i]),
+                            sharedPreferences.getString("prayer_txt_" + i, ""));
+                    alarmManager.cancel(preIntent);
+                    try {
+                        alarmManager.setAlarmClock(new AlarmManager.AlarmClockInfo(pre, preIntent), preIntent);
+                    } catch (SecurityException unused) {
+                        alarmManager.setAndAllowWhileIdle(0, pre, preIntent);
                     }
                 }
             }

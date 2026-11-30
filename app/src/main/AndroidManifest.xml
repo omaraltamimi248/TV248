@@ -22,6 +22,7 @@
     <uses-feature
         android:name="android.hardware.location.gps"
         android:required="false"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
@@ -88,6 +89,13 @@
             android:taskAffinity="com.gathin.tvhome.adhan"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
+            android:screenOrientation="landscape"
+            android:configChanges="screenSize|uiMode|orientation|keyboardHidden|keyboard"/>
+        <activity
+            android:theme="@style/Theme.TvHome"
+            android:name="com.gathin.tvhome.BackupActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
             android:screenOrientation="landscape"
             android:configChanges="screenSize|uiMode|orientation|keyboardHidden|keyboard"/>
         <activity
@@ -186,5 +194,17 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/input_key_service"/>
         </service>
+    <receiver
+            android:name="com.gathin.tvhome.DailyRefreshReceiver"
+            android:exported="false" />
+            <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.gathin.tvhome.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

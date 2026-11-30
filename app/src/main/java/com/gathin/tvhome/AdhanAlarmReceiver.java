@@ -14,9 +14,46 @@ import java.util.Locale;
 
 /* JADX INFO: loaded from: classes.dex */
 public class AdhanAlarmReceiver extends BroadcastReceiver {
+    /** تنبيه قبل الأذان: إشعار بنغمة قصيرة بدون شاشة كاملة. */
+    private void preAdhan(Context context, Intent intent) {
+        int index = intent.getIntExtra("index", -1);
+        String name = intent.getStringExtra("name");
+        String time = intent.getStringExtra("time");
+        if (name == null) {
+            name = "الصلاة";
+        }
+        NotificationManager nm = (NotificationManager) context.getSystemService("notification");
+        if (nm == null) {
+            return;
+        }
+        android.net.Uri sound = android.net.Uri.parse("android.resource://" + context.getPackageName() + "/" + R.raw.chime);
+        NotificationChannel ch = new NotificationChannel("pre_adhan", "تنبيه قبل الأذان", NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription("نغمة قصيرة قبل دخول وقت الصلاة");
+        ch.setSound(sound, new android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+        nm.createNotificationChannel(ch);
+        Intent open = new Intent(context, (Class<?>) MainActivity.class).addFlags(335544320);
+        PendingIntent pi = PendingIntent.getActivity(context, index + 900, open, 201326592);
+        Notification.Builder b = new Notification.Builder(context, "pre_adhan");
+        b.setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle("بعد قليل · صلاة " + name)
+                .setContentText(time == null ? "" : time)
+                .setAutoCancel(true)
+                .setContentIntent(pi);
+        try {
+            nm.notify(index + 950, b.build());
+        } catch (Exception ignored) {
+        }
+    }
+
     @Override // android.content.BroadcastReceiver
     public final void onReceive(Context context, Intent intent) {
         if (intent == null) {
+            return;
+        }
+        if ("com.gathin.tvhome.ADHAN_PRE".equals(intent.getAction())) {
+            preAdhan(context, intent);
             return;
         }
         int intExtra = intent.getIntExtra("index", -1);

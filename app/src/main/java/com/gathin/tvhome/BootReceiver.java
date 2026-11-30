@@ -14,6 +14,7 @@ public class BootReceiver extends BroadcastReceiver {
         String action = intent.getAction();
         if ("android.intent.action.BOOT_COMPLETED".equals(action) || "android.intent.action.QUICKBOOT_POWERON".equals(action) || "android.intent.action.MY_PACKAGE_REPLACED".equals(action)) {
             WordOfDay.schedule(context);
+            WordOfDay.scheduleDailyRefresh(context);
         }
     }
 }

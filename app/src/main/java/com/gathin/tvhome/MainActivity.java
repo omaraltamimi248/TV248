@@ -117,6 +117,31 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     public TextView wordTafsir;
     public boolean wordTest;
     public TextView wordVerse;
+    public static final int[] NIGHT_BACKGROUNDS = {R.drawable.bg_night_1, R.drawable.bg_night_2,
+            R.drawable.bg_night_3, R.drawable.bg_night_4, R.drawable.bg_night_5, R.drawable.bg_night_6,
+            R.drawable.bg_night_7, R.drawable.bg_night_8, R.drawable.bg_night_9};
+
+    /** هل نحن في الوضع الليلي (بعد العشاء أو قبل الفجر)؟ */
+    public static boolean isNight(Context c) {
+        if (!c.getSharedPreferences("home_ui", 0).getBoolean("night_mode", true)) {
+            return false;
+        }
+        SharedPreferences p = c.getSharedPreferences("home_info", 0);
+        long isha = p.getLong("prayer_at_4", 0L);
+        long fajr = p.getLong("prayer_at_0", 0L);
+        long now = System.currentTimeMillis();
+        if (fajr > 0 && now < fajr) {
+            return true;
+        }
+        return isha > 0 && now >= isha;
+    }
+
+    /** صورة الخلفية المناسبة حسب الوقت. */
+    public static int bgRes(Context c, int index) {
+        int i = ((index % 9) + 9) % 9;
+        return isNight(c) ? NIGHT_BACKGROUNDS[i] : BACKGROUNDS[i];
+    }
+
     public static final int[] BACKGROUNDS = {R.drawable.bg_1, R.drawable.bg_2, R.drawable.bg_3, R.drawable.bg_4, R.drawable.bg_5, R.drawable.bg_6, R.drawable.bg_7, R.drawable.bg_8, R.drawable.bg_9};
     public static final String[] HIJRI_MONTHS = {"محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"};
     public static int lastFocused = 0;
@@ -601,7 +626,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (z) {
             this.background.animate().alpha(0.0f).setDuration(220L).withEndAction(new MainActivity$$ExternalSyntheticLambda1(this, 3)).start();
         } else {
-            this.background.setImageResource(BACKGROUNDS[this.bgIndex]);
+            this.background.setImageResource(bgRes(this, this.bgIndex));
         }
     }
 
@@ -957,6 +982,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             startActivity(new android.content.Intent(this, SetupActivity.class));
         }
         setContentView(R.layout.activity_main);
+        startPixelShift();
+        WordOfDay.scheduleDailyRefresh(this);
         this.density = getResources().getDisplayMetrics().density;
         COLUMNS = Math.max(1, getResources().getInteger(R.integer.columns));
         getString(R.string.live_tv_package).getClass();
@@ -1116,6 +1143,26 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             connectivityManager.registerDefaultNetworkCallback(this.networkCallback);
             connectivityManager.registerNetworkCallback(new NetworkRequest.Builder().addTransportType(4).removeCapability(15).build(), this.vpnCallback);
         }
+    }
+
+    /** إزاحة بكسل بسيطة كل ٤٥ ثانية ضد احتراق الشاشة. */
+    private void startPixelShift() {
+        final View root = findViewById(android.R.id.content);
+        final int step = Math.max(1, Math.round(3 * getResources().getDisplayMetrics().density));
+        final int[][] offsets = {{0, 0}, {step, 0}, {step, step}, {0, step}, {-step, step}, {-step, 0}, {-step, -step}, {0, -step}};
+        final int[] idx = {0};
+        final Handler h = new Handler(android.os.Looper.getMainLooper());
+        h.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                int[] o = offsets[idx[0] % offsets.length];
+                idx[0]++;
+                if (root != null) {
+                    root.animate().translationX(o[0]).translationY(o[1]).setDuration(1200).start();
+                }
+                h.postDelayed(this, 45000L);
+            }
+        }, 45000L);
     }
 
     @Override // android.app.Activity

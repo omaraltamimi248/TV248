@@ -46,7 +46,7 @@ public final class MainActivity$$ExternalSyntheticLambda1 implements Runnable {
                 refreshInfo(a);
                 return;
             case 3:
-                a.background.setImageResource(MainActivity.BACKGROUNDS[a.bgIndex]);
+                a.background.setImageResource(MainActivity.bgRes(a, a.bgIndex));
                 a.background.animate().alpha(1.0f).setDuration(420L).start();
                 return;
             case 4:
