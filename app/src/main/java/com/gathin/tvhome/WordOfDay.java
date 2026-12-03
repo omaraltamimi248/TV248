@@ -189,69 +189,198 @@ public abstract class WordOfDay {
     }
 
     public static synchronized void refresh(Context context, long j, boolean z) {
-        SharedPreferences sharedPreferences = context.getSharedPreferences("home_info", 0);
-        String str = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
-        if (str.equals(sharedPreferences.getString("word_day", ""))) {
+        SharedPreferences info = context.getSharedPreferences("home_info", 0);
+        String today = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
+        if (today.equals(info.getString("word_day", ""))) {
             return;
         }
-        if (z || inWindow(context, j)) {
-            int i = 1;
-            int count = Math.min(2, Math.max(1, context.getSharedPreferences("home_ui", 0).getInt("word_count", 2)));
-            int iMax = Math.max(1, Math.min(285, sharedPreferences.getInt("word_next", 1)));
-            int i2 = Math.min(286, iMax + 1);
+        if (!z && !inWindow(context, j)) {
+            return;
+        }
 
-            // التفسير والآيات محمّلة مسبقًا داخل التطبيق — بدون شبكة.
-            String strFetch = "";
-            String strFetch2 = "";
-            String strFetch3 = "";
-            String strFetch4 = "";
-            String[] bundled = bundledPair(context, 2, iMax, count);
-            if (bundled != null) {
-                strFetch = bundled[0];
-                strFetch2 = bundled[1];
-                strFetch3 = bundled[2];
-                strFetch4 = bundled[3];
+        int count = Math.min(2, Math.max(1, context.getSharedPreferences("home_ui", 0).getInt("word_count", 2)));
+
+        // ---- آيات عشوائية بدون تكرار ----
+        int from = randomAyah(info, count);
+        if (from < 0) {
+            return;
+        }
+        String[] bundled = bundledPair(context, 2, from, count);
+        String v1 = "", v2 = "", t1 = "", t2 = "";
+        if (bundled != null) {
+            v1 = bundled[0];
+            v2 = bundled[1];
+            t1 = bundled[2];
+            t2 = bundled[3];
+        }
+        if (v1.isEmpty()) {
+            v1 = fetch("https://api.alquran.cloud/v1/ayah/2:" + from + "/quran-uthmani");
+            v2 = count > 1 ? fetch("https://api.alquran.cloud/v1/ayah/2:" + (from + 1) + "/quran-uthmani") : "";
+            t1 = fetch("https://api.alquran.cloud/v1/ayah/2:" + from + "/ar.muyassar");
+            t2 = count > 1 ? fetch("https://api.alquran.cloud/v1/ayah/2:" + (from + 1) + "/ar.muyassar") : "";
+        }
+        if (v1.isEmpty() || (count > 1 && v2.isEmpty())) {
+            return;
+        }
+
+        // ---- حديث عشوائي بدون تكرار ----
+        loadHadiths(context);
+        int hi = randomHadith(info);
+        String hadithText = HADITHS_CACHE.length > 0 ? HADITHS_CACHE[hi] : HADITHS[0];
+        String hadithRef = REFS_CACHE.length > 0 ? REFS_CACHE[hi] : HADITH_REFS[0];
+
+        info.edit()
+                .putString("word_day", today)
+                .putString("word_v1", v1)
+                .putString("word_v2", v2)
+                .putString("word_t1", t1)
+                .putString("word_t2", t2)
+                .putString("word_ref", count > 1 ? "سورة البقرة · " + ar(from) + "–" + ar(from + 1) : "سورة البقرة · " + ar(from))
+                .putString("word_hadith_text", hadithText)
+                .putString("word_hadith_ref", hadithRef)
+                .apply();
+        Log.i("WORD", "prepared ayah " + from + " hadith " + hi);
+    }
+
+    /** يختار آية بداية عشوائية لم تُعرض، ويصفّر السجل إذا انتهت كل الآيات. */
+    private static int randomAyah(SharedPreferences info, int count) {
+        java.util.Set<Integer> shown = parseSet(info.getString("ayah_shown", ""));
+        java.util.List<Integer> pool = new java.util.ArrayList<>();
+        for (int i = 1; i <= 286 - (count - 1); i++) {
+            if (!shown.contains(i)) {
+                pool.add(i);
             }
-            if (strFetch.isEmpty()) {
-                strFetch = fetch("https://api.alquran.cloud/v1/ayah/2:" + iMax + "/quran-uthmani");
-                strFetch2 = count > 1 ? fetch("https://api.alquran.cloud/v1/ayah/2:" + i2 + "/quran-uthmani") : "";
-                strFetch3 = fetch("https://api.alquran.cloud/v1/ayah/2:" + iMax + "/ar.muyassar");
-                strFetch4 = count > 1 ? fetch("https://api.alquran.cloud/v1/ayah/2:" + i2 + "/ar.muyassar") : "";
+        }
+        if (pool.size() < count) {
+            shown.clear();
+            pool.clear();
+            for (int i = 1; i <= 286 - (count - 1); i++) {
+                pool.add(i);
             }
-            if (!strFetch.isEmpty() && (count == 1 || !strFetch2.isEmpty())) {
-                int i3 = sharedPreferences.getInt("word_hadith", 0);
-                String[] strArr = HADITHS;
-                int i4 = i3 % 18;
-                SharedPreferences.Editor editorPutInt = sharedPreferences.edit().putString("word_day", str).putString("word_v1", strFetch).putString("word_v2", strFetch2).putString("word_t1", strFetch3).putString("word_t2", strFetch4).putString("word_ref", count > 1 ? "سورة البقرة · " + ar(iMax) + "–" + ar(i2) : "سورة البقرة · " + ar(iMax)).putString("word_hadith_text", strArr[i4]).putString("word_hadith_ref", HADITH_REFS[i4]).putInt("word_hadith", i4 + 1);
-                int i5 = iMax + count;
-                if (i5 <= 285) {
-                    i = i5;
+        }
+        if (pool.isEmpty()) {
+            return -1;
+        }
+        int pick = new java.util.Random().nextInt(pool.size());
+        int from = pool.get(pick);
+        for (int k = 0; k < count; k++) {
+            shown.add(from + k);
+        }
+        info.edit().putString("ayah_shown", joinSet(shown)).apply();
+        return from;
+    }
+
+    /** يختار حديثًا عشوائيًا لم يُعرض، ويصفّر السجل عند نهاية المجموعة. */
+    private static int randomHadith(SharedPreferences info) {
+        int total = HADITHS_CACHE.length;
+        if (total == 0) {
+            return 0;
+        }
+        java.util.Set<Integer> shown = parseSet(info.getString("hadith_shown", ""));
+        java.util.List<Integer> pool = new java.util.ArrayList<>();
+        for (int i = 0; i < total; i++) {
+            if (!shown.contains(i)) {
+                pool.add(i);
+            }
+        }
+        if (pool.isEmpty()) {
+            shown.clear();
+            for (int i = 0; i < total; i++) {
+                pool.add(i);
+            }
+        }
+        int pick = pool.get(new java.util.Random().nextInt(pool.size()));
+        shown.add(pick);
+        info.edit().putString("hadith_shown", joinSet(shown)).apply();
+        return pick;
+    }
+
+    private static java.util.Set<Integer> parseSet(String csv) {
+        java.util.Set<Integer> out = new java.util.HashSet<>();
+        if (csv != null && !csv.isEmpty()) {
+            for (String part : csv.split(",")) {
+                try {
+                    out.add(Integer.parseInt(part.trim()));
+                } catch (Exception ignored) {
                 }
-                editorPutInt.putInt("word_next", i).apply();
-                Log.i("WORD", "prepared " + iMax + "-" + i2);
             }
+        }
+        return out;
+    }
+
+    private static String joinSet(java.util.Set<Integer> set) {
+        StringBuilder sb = new StringBuilder();
+        for (Integer v : set) {
+            if (sb.length() > 0) {
+                sb.append(',');
+            }
+            sb.append(v);
+        }
+        return sb.toString();
+    }
+
+    private static volatile String[] HADITHS_CACHE = new String[0];
+    private static volatile String[] REFS_CACHE = new String[0];
+
+    /** يحمّل ٣٦٥ حديثًا من الحزمة (صحيح البخاري). */
+    private static void loadHadiths(Context context) {
+        if (HADITHS_CACHE.length > 0) {
+            return;
+        }
+        try {
+            String text = readAsset(context, "hadith/daily365.json");
+            if (text == null) {
+                Log.i("WORD", "hadith asset missing");
+                return;
+            }
+            JSONArray arr = new JSONArray(text);
+            String[] texts = new String[arr.length()];
+            String[] refs = new String[arr.length()];
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                texts[i] = o.optString("t", "");
+                refs[i] = o.optString("r", "صحيح البخاري");
+            }
+            REFS_CACHE = refs;
+            HADITHS_CACHE = texts;
+            Log.i("WORD", "hadiths loaded " + texts.length);
+        } catch (Exception e) {
+            Log.i("WORD", "hadith load failed: " + e);
         }
     }
 
+    /** يقرأ أصلًا نصيًا من الحزمة، سواء خُزّن مفكوكًا أو مضغوطًا بـ gzip. */
+    private static String readAsset(Context context, String name) {
+        String[] tries = {name, name + ".gz"};
+        for (int t = 0; t < tries.length; t++) {
+            try {
+                InputStream in = context.getAssets().open(tries[t]);
+                if (t == 1) {
+                    in = new GZIPInputStream(in);
+                }
+                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    bos.write(buf, 0, n);
+                }
+                in.close();
+                return new String(bos.toByteArray(), "UTF-8");
+            } catch (Exception ignored) {
+            }
+        }
+        return null;
+    }
 
     /** يقرأ آية/آيتين وتفسيرهما من ملف السورة المحمّل داخل التطبيق. */
     private static String[] bundledPair(Context context, int surah, int from, int count) {
-        InputStream in = null;
         try {
-            in = new GZIPInputStream(context.getAssets().open(String.format(Locale.US, "quran/s%03d.json.gz", surah)));
-            ByteArrayOutputStream bos = new ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = in.read(buf)) > 0) {
-                bos.write(buf, 0, n);
+            String text = readAsset(context, String.format(Locale.US, "quran/s%03d.json", surah));
+            if (text == null) {
+                return null;
             }
-            JSONObject root = new JSONObject(new String(bos.toByteArray(), "UTF-8"));
-            JSONArray ayahs = root.getJSONArray("ayahs");
-            String[] out = new String[4];
-            out[0] = "";
-            out[1] = "";
-            out[2] = "";
-            out[3] = "";
+            JSONArray ayahs = new JSONObject(text).getJSONArray("ayahs");
+            String[] out = {"", "", "", ""};
             for (int i = 0; i < ayahs.length(); i++) {
                 JSONObject a = ayahs.optJSONObject(i);
                 if (a == null) {
@@ -269,13 +398,6 @@ public abstract class WordOfDay {
             return out[0].isEmpty() ? null : out;
         } catch (Exception e) {
             return null;
-        } finally {
-            if (in != null) {
-                try {
-                    in.close();
-                } catch (Exception ignored) {
-                }
-            }
         }
     }
 

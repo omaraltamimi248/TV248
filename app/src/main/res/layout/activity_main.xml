@@ -181,7 +181,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:maxLines="2"
+                android:maxLines="3"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeMaxTextSize="11sp"
                 android:lineSpacingMultiplier="1.35"/>
             <TextView
                 android:textSize="9sp"
